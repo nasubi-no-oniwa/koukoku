@@ -1,0 +1,69 @@
+{
+  "p": {
+    ".read": true,
+    ".indexOn": [
+      "at",
+      "c"
+    ],
+    "$id": {
+      ".write": "!data.exists() && newData.exists()",
+      ".validate": "$id.matches(/^[a-z0-9]{8}$/) && newData.hasChildren(['n','g','a','at','c','w'])",
+      "n": {
+        ".validate": "newData.isNumber() && newData.val() >= 5 && newData.val() <= 8 && newData.val() % 1 === 0"
+      },
+      "g": {
+        ".validate": "newData.isString() && newData.val().matches(/^[0-7]+$/) && newData.val().length === newData.parent().child('n').val() * newData.parent().child('n').val()"
+      },
+      "a": {
+        ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12"
+      },
+      "at": {
+        ".validate": "newData.isNumber() && newData.val() <= now"
+      },
+      "c": {
+        ".write": "data.parent().exists()",
+        ".validate": "newData.isNumber() && ((data.exists() && newData.val() === data.val() + 1) || (!data.exists() && newData.val() === 0))"
+      },
+      "w": {
+        ".write": "data.parent().exists()",
+        ".validate": "newData.isNumber() && ((data.exists() && newData.val() === data.val() + 1) || (!data.exists() && newData.val() === 0))"
+      },
+      "$other": {
+        ".validate": false
+      }
+    }
+  },
+  "o": {
+    ".read": true,
+    "$oid": {
+      ".validate": "$oid.matches(/^o[0-9][0-9]$/)",
+      "c": {
+        ".write": true,
+        ".validate": "newData.isNumber() && ((data.exists() && newData.val() === data.val() + 1) || (!data.exists() && newData.val() === 1))"
+      },
+      "w": {
+        ".write": true,
+        ".validate": "newData.isNumber() && ((data.exists() && newData.val() === data.val() + 1) || (!data.exists() && newData.val() === 1))"
+      },
+      "$other": {
+        ".validate": false
+      }
+    }
+  },
+  "r": {
+    "$pid": {
+      ".read": true,
+      ".indexOn": [
+        "t"
+      ],
+      ".validate": "$pid.matches(/^(o[0-9][0-9]|[a-z0-9]{8})$/)",
+      "$u": {
+        ".write": "newData.exists() && (!data.exists() || newData.child('t').val() < data.child('t').val())",
+        ".validate": "$u.matches(/^[a-z0-9]{12}$/) && newData.hasChildren(['n','t','k','at']) && newData.child('n').isString() && newData.child('n').val().length >= 1 && newData.child('n').val().length <= 12 && newData.child('t').isNumber() && newData.child('t').val() >= 1000 && newData.child('t').val() <= 86400000 && newData.child('k').isNumber() && newData.child('k').val() >= 1 && newData.child('k').val() <= 9999 && newData.child('at').isNumber() && newData.child('at').val() <= now",
+        "$other": {
+          ".validate": "$other === 'n' || $other === 't' || $other === 'k' || $other === 'at'"
+        }
+      }
+    }
+  }
+}
